@@ -1118,3 +1118,50 @@ summary {
   .movie { font-size:12px; padding:5px 6px; }
   .row { gap:6px; }
 }
+
+/* Architecture navigation, frame controls and responsive SVG canvas. */
+.arch-tools, .arch-title, .arch-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.arch-tools {
+  padding: 14px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  gap: 24px;
+}
+.arch-title, .arch-actions { flex: none; }
+.arch-title span { color:var(--muted); font: 13px var(--mono); }
+#arch-scrub {accent-color:var(--accent); min-width:0; flex:1; cursor:pointer}
+#arch-save { color:var(--accent); }
+#arch-plot svg { width:100%; height:auto; }
+.arch-caption {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  border-top:1px solid var(--line);
+  padding:18px 0;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.8;
+}
+.arch-caption strong {color:var(--fg)}
+@media (min-width:941px) and (max-width:1200px) {
+  .top { gap:20px; }
+  nav { gap:16px; }
+  nav button {gap:5px;}
+}
+@media (max-width:940px) {
+  #arch-plot { max-width:520px; margin:auto; }
+  .arch-caption {grid-template-columns:1fr; gap:10px;}
+  .arch-tools {flex-wrap:wrap;gap:12px;padding:12px;}
+  .arch-actions {width:100%; justify-content:space-between;}
+}
+@media (max-width:600px) {
+  .arch-title {width:100%; justify-content:space-between;}
+  #arch-scrub {flex-basis:100%;}
+  nav button {font-size:clamp(11px,3.2vw,13px);}
+  nav {gap:3px;}
+}

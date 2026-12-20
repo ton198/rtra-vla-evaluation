@@ -2,6 +2,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const paths = {
+  network: "M9 3h6v5H9z M12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z",
   camera: "M3 5h12v14H3z M15 10l6-4v12l-6-4z",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   graph: "M3 3v18h18 M7 14l4-5 4 3 6-8",
@@ -32,14 +33,14 @@ const stages = ["initial", "joint", "online-1", "online-2"],
   labels = ["训练前", "Joint", "Online-1", "Online-2"];
 const cases = ["straight", "stop-16", "stop-13"],
   caseText = ["直行", "16 m 停车", "13 m 停车"];
-const tabs = ["仿真回放", "评测总览", "专家对照", "训练分析"],
-  icons = ["camera", "grid", "layers", "graph"];
+const tabs = ["仿真回放", "评测总览", "专家对照", "训练分析", "模型架构"],
+  icons = ["camera", "grid", "layers", "graph", "network"];
 const C = DATA.config.simulation.course,
   S = DATA.metrics.stages,
   selected = DATA.metrics.selected,
   dt = DATA.config.simulation.dt;
 const colors = ["var(--gas)", "var(--brake)", "var(--blue)", "var(--accent)"];
-let page = 0,
+let page = location.hash === "#architecture" ? 4 : 0,
   stage = selected,
   scene = 74,
   task = 2,
@@ -137,6 +138,15 @@ function init() {
   };
   $("close").onclick = () => $("info").close();
   $("export").onclick = exportCSV;
+  $("arch-scrub").oninput = (event) => {
+    i = Number(event.target.value);
+    renderArchitecture();
+  };
+  $("arch-save").onclick = saveArchitecture;
+  window.addEventListener("hashchange", () => {
+    page = location.hash === "#architecture" ? 4 : 0;
+    render();
+  });
   $("signal").onpointerdown = (e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     chartSeek(e);
@@ -146,7 +156,8 @@ function init() {
   };
   document.addEventListener("keydown", shortcut);
   window.addEventListener("resize", () => {
-    if (page % 2 === 0) chart();
+    if (page === 0 || page === 2) chart();
+    if (page === 4) renderArchitecture();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
@@ -161,6 +172,9 @@ function route(e) {
   const d = b.dataset;
   if (d.page !== undefined) {
     page = +d.page;
+    if (page === 4 || location.hash === "#architecture") {
+      history.replaceState(null, "", page === 4 ? "#architecture" : location.pathname + location.search);
+    }
     render();
     window.scrollTo(0, 0);
   } else if (d.stage) {
@@ -181,7 +195,7 @@ function route(e) {
 }
 /** Keep native control shortcuts available when a form element is focused. */
 function shortcut(e) {
-  if ($("info").open || page % 2 === 1) return;
+  if ($("info").open || (page !== 0 && page !== 2)) return;
   if (e.key === "Escape") $("player").classList.remove("expanded");
   if (e.target.matches("input,select") || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.code === "Space" && !e.target.matches("button")) {
@@ -210,14 +224,15 @@ async function fullscreen() {
 /** Refresh the active view without seeking an unrelated trajectory by timestamp. */
 function render() {
   stop();
-  $("heading").textContent = ["闭环仿真回放", "评测总览", "专家轨迹对照", "训练分析"][page];
-  document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("on", +b.dataset.page === page));
+  $("heading").textContent = ["闭环仿真回放", "评测总览", "专家轨迹对照", "训练分析", "模型架构"][page];
+  document.querySelectorAll("#nav [data-page]").forEach((b) => b.classList.toggle("on", +b.dataset.page === page));
   document.querySelectorAll("[data-stage]").forEach((b) => {
     b.classList.toggle("on", b.dataset.stage === stage);
     b.setAttribute("aria-pressed", String(b.dataset.stage === stage));
   });
   $("stageTabs").hidden = page === 3;
-  $("replay").hidden = page % 2 !== 0;
+  $("replay").hidden = page !== 0 && page !== 2;
+  $("arch-view").hidden = page !== 4;
   $("training").hidden = page !== 3;
   $("overview").hidden = page !== 1;
   $("expertGrid").hidden = page !== 2;
@@ -225,6 +240,7 @@ function render() {
   if (page === 3) return training();
   ep = DATA.episodes[source()][key()];
   i = Math.min(i, ep.ticks.length - 1);
+  if (page === 4) return renderArchitecture();
   images = ep.ticks.map((t, j) => {
     const img = new Image();
     img.src = frame(source(), key(), j);

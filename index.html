@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="dark" />
     <title>RTRA-VLA · 驾驶评测</title>
     <meta name="description" content="RTRA-VLA 在 CARLA Town03 的闭环驾驶评测，含四个阶段的仿真回放、专家轨迹对照和训练结果。" />
-    <link rel="stylesheet" href="style.css"/>
+    <link rel="stylesheet" href="style.css?arch=1"/>
     <link rel="preload" href="frames/online-1/74-stop-13/12.webp" as="image"/>
   </head>
   <body>
@@ -91,6 +91,24 @@
       </div>
       <div id="overview" hidden></div>
       <div id="training" hidden></div>
+      <section id="arch-view" hidden aria-label="闭环模型架构">
+        <div class="arch-tools">
+          <div class="arch-title">
+            <strong id="arch-episode"></strong>
+            <span id="arch-position"></span>
+          </div>
+          <input type="range" id="arch-scrub" min="0" aria-label="架构图示例帧" />
+          <div class="arch-actions">
+            <button class="outline" data-page="0">回到此帧 ↗</button>
+            <button class="outline" id="arch-save">下载架构图 ↓</button>
+          </div>
+        </div>
+        <div id="arch-plot"></div>
+        <div class="arch-caption">
+          <p><strong>训练时</strong>　用专家动作监督当前预测，重放记录的 token。梯度穿过冻结的 Qwen，更新动作编码器、动作类型向量和解码器。</p>
+          <p><strong>闭环评测时</strong>　模型每步生成 32 个 token，输出一次控制。图中数值取自对应回合，网络节点为结构示意，10 Hz 指仿真时钟。</p>
+        </div>
+      </section>
       <footer>
         <span>RTRA-VLA　 /　 EXP 101　 ·　 Qwen3-VL-2B-Instruct</span
         ><span>CARLA 0.9.16　 ·　 10 Hz　 ·　 h32</span>
@@ -104,6 +122,7 @@
       <div id="details"></div>
     </dialog>
     <script src="data.js"></script>
-    <script src="app.js"></script>
+    <script src="architecture.js"></script>
+    <script src="app.js?arch=1"></script>
   </body>
 </html>
